@@ -55,7 +55,7 @@ Ver resultado al final de `docs/devlum/spike.md`.
 
 - `integration.connect`: solo `opencode` (la conexión Devlum AI; el ID interno de upstream se conserva para no tocar código).
 - `integration.use`: solo con cuenta Devlum (`opencode#<org>`). Esto anula llaves en variables de entorno (`AWS_*`, `OPENAI_API_KEY`…), proveedores en `opencode.json` y el nivel gratis sin sesión.
-- `provider.use`: solo `opencode` y los proveedores `devlum*` que define la config de la organización.
+- `provider.use`: solo los proveedores `devlum*` que define la config de la organización. El proveedor propio de upstream (`opencode`, su catálogo alojado) queda apagado aunque la conexión exista, así que tras iniciar sesión solo se listan los modelos de Devlum.
 
 Es el mismo motor de políticas de upstream; no hay lógica nueva de bloqueo.
 
@@ -66,3 +66,9 @@ La marca se aplica **al compilar**, no editando archivos: `packages/devlum/src/b
 Límites: `bun dev` (sin compilar) muestra la marca de upstream; las rutas y archivos internos siguen llamándose `opencode` (`opencode.json`, `~/.local/share/opencode`); el actualizador y el catálogo de modelos aún consultan `opencode.ai` (pendiente: apuntarlos a Devlum o desactivarlos).
 
 Para el test suite de upstream: `DEVLUM_MANAGED=0` apaga bloqueo, sellado y marca.
+
+## Login (probado de punta a punta, 10-12-2026)
+
+`devlum auth login opencode` (o «Conectar → Devlum AI» en la TUI) abre `devlum.ai/code/device?code=…`; al autorizar en la web, el editor queda conectado y lista solo los modelos que devuelve `GET /code/api/v2/config`. Contrato del lado servidor: `docs/core.md` en devlum-ai. Para probar contra un entorno local: `DEVLUM_SERVER=http://localhost:3010/code`.
+
+Ojo: la base local del editor depende del canal (nombre de la rama con que se compiló), así que un binario de otra rama no ve la sesión anterior.
