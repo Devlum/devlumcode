@@ -3,8 +3,9 @@ export * as ConsoleAccess from "./console-access.js"
 import { Effect, Option, type Schema } from "effect"
 import { HttpClient, HttpClientRequest, HttpClientResponse, type HttpMethod } from "effect/http"
 import type { Credential } from "./credential.js"
+import { Devlum } from "@devlum/code" // devlum-patch
 
-export const defaultServer = "https://opencode.ai/console"
+export const defaultServer = Devlum.server // devlum-patch
 
 /** The OpenCode Console a credential signed in to. */
 export function server(value: Credential.Value) {
