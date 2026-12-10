@@ -24,6 +24,7 @@ Requisito de Lucas: **cualquier actualización de OpenCode upstream debe poder f
 | `packages/tui/src/logo.ts` | +1 import, +2 al final | logo «devlum code» |
 | `packages/tui/src/theme/index.ts` | +1 import, 1 línea | tema por defecto con los colores de Devlum AI |
 | `packages/tui/src/component/dialog-theme-list.tsx` | +1 import, 1 línea | el tema por defecto se llama «devlum» en la lista |
+| `packages/tui/src/component/logo.tsx` | 2 colores | «devlum» del logo en el azul del tema |
 | `packages/tui/package.json` | +1 | dependencia `@devlum/code` |
 | `package.json` (raíz) | −1 | sin script `prepare: husky` (no hay hooks de git) |
 | `.github/workflows`, `.github/actions`, plantillas, `CODEOWNERS`, `.husky/` | borrados | sin Actions, plantillas ni hooks de upstream: Devlum crea los suyos. Se conservan `.github/TEAM_MEMBERS`, `release/`, `nix-hashes/` y `assets/` porque el build y los tests los leen |
