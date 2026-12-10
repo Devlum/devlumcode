@@ -429,6 +429,7 @@
         "@noble/curves": "2.5.0",
         "@noble/post-quantum": "^0.6.0",
         "drizzle-orm": "catalog:",
+        "typescript": "catalog:",
       },
     },
     "packages/gui-plugins": {
@@ -869,6 +870,7 @@
       "name": "@opencode/tui",
       "version": "2.5.1",
       "dependencies": {
+        "@devlum/code": "workspace:*",
         "@opencode/client": "workspace:*",
         "@opencode/core": "workspace:*",
         "@opencode/latex": "workspace:*",

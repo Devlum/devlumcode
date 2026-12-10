@@ -19,6 +19,10 @@ Requisito de Lucas: **cualquier actualización de OpenCode upstream debe poder f
 | `packages/core/src/plugin/provider.ts` | +1 import, +2 al final | en modo gestionado solo queda el plugin de conexión Devlum |
 | `packages/core/src/credential/sql.ts` | +1 import, 1 cambiada | la columna de credenciales se guarda sellada con cifrado poscuántico |
 | `packages/core/package.json`, `packages/cli/package.json` | +1 c/u | dependencia `@devlum/code` |
+| `packages/core/src/config.ts` | +1 import, +2 | carga la política de bloqueo de Devlum antes que cualquier otra política gestionada |
+| `packages/cli/script/build.ts` | +1 import, 3 cambiadas | binario `devlum`, nombre del CLI y marca aplicada al compilar |
+| `packages/tui/src/logo.ts` | +1 import, +2 al final | logo «devlum code» |
+| `packages/tui/package.json` | +1 | dependencia `@devlum/code` |
 | `package.json` (raíz) | −1 | sin script `prepare: husky` (no hay hooks de git) |
 | `.github/workflows`, `.github/actions`, plantillas, `CODEOWNERS`, `.husky/` | borrados | sin Actions, plantillas ni hooks de upstream: Devlum crea los suyos. Se conservan `.github/TEAM_MEMBERS`, `release/`, `nix-hashes/` y `assets/` porque el build y los tests los leen |
 | `bun.lock` | regenerado | no se resuelve a mano: `bun install` |
@@ -44,3 +48,21 @@ Ver resultado al final de `docs/devlum/spike.md`.
 - **Credenciales en reposo:** `packages/devlum/src/pq-seal.ts` sella el valor de cada credencial (tokens de acceso y refresh) con el sobre híbrido ML-KEM-768 + X25519 → HKDF-SHA256 → AES-256-GCM, mismo esquema que Testlab en devlum-ai. La llave del equipo se crea al primer uso en `~/.local/share/devlum-code/seal-key.json` (0600). El enganche es una sola línea, la columna `value` del almacén.
 - **Políticas, telemetría y auditoría hacia core:** sellar el cuerpo con la llave pública de core además de TLS. Falta que core publique su llave (ver spec en devlum-ai).
 - Limitación: el cliente usa `@noble/post-quantum` (JS puro) porque el runtime local no tiene `crypto.encapsulate`. El formato de llaves es en bruto, no SPKI DER como el de Testlab; falta una prueba de interoperabilidad con `libs/contracts/src/pq-seal.ts` (requiere Node 24.7).
+
+## Solo Devlum AI como proveedor
+
+`packages/devlum/src/policies.ts` define una política interna que Config carga **por delante de todas** (MDM, `/etc`, organización, usuario, proyecto), así que nada local puede levantarla y la organización solo puede restringir más:
+
+- `integration.connect`: solo `opencode` (la conexión Devlum AI; el ID interno de upstream se conserva para no tocar código).
+- `integration.use`: solo con cuenta Devlum (`opencode#<org>`). Esto anula llaves en variables de entorno (`AWS_*`, `OPENAI_API_KEY`…), proveedores en `opencode.json` y el nivel gratis sin sesión.
+- `provider.use`: solo `opencode` y los proveedores `devlum*` que define la config de la organización.
+
+Es el mismo motor de políticas de upstream; no hay lógica nueva de bloqueo.
+
+## Marca Devlum Code
+
+La marca se aplica **al compilar**, no editando archivos: `packages/devlum/src/brand.ts` es un plugin de Bun que reescribe solo el texto visible (literales de string, plantillas y texto JSX, analizados con el parser de TypeScript) de cada archivo que entra al binario. Nunca toca identificadores (`OpenCode.make`), imports, rutas, variables de entorno ni nombres de archivos de config. Reglas: «OpenCode Console/Zen» → «Devlum AI», «OpenCode account» → «Devlum AI account», «OpenCode» → «Devlum Code», `opencode <subcomando>` → `devlum <subcomando>`; la conexión se llama «Devlum AI». Como las reglas se aplican sobre el código de upstream de cada sync, los textos nuevos de upstream salen con la marca sin trabajo extra.
+
+Límites: `bun dev` (sin compilar) muestra la marca de upstream; las rutas y archivos internos siguen llamándose `opencode` (`opencode.json`, `~/.local/share/opencode`); el actualizador y el catálogo de modelos aún consultan `opencode.ai` (pendiente: apuntarlos a Devlum o desactivarlos).
+
+Para el test suite de upstream: `DEVLUM_MANAGED=0` apaga bloqueo, sellado y marca.

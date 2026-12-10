@@ -49,6 +49,7 @@
     }
   },
   "dependencies": {
+    "@devlum/code": "workspace:*",
     "@opencode/client": "workspace:*",
     "@opencode/core": "workspace:*",
     "@opencode/latex": "workspace:*",

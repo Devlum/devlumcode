@@ -9,7 +9,10 @@
     ".": "./src/index.ts",
     "./env": "./src/env.ts",
     "./pq-seal": "./src/pq-seal.ts",
-    "./sealed-json": "./src/sealed-json.ts"
+    "./sealed-json": "./src/sealed-json.ts",
+    "./brand": "./src/brand.ts",
+    "./policies": "./src/policies.ts",
+    "./logo": "./src/logo.ts"
   },
   "scripts": {
     "test": "bun test"
@@ -17,6 +20,7 @@
   "dependencies": {
     "@noble/curves": "2.5.0",
     "@noble/post-quantum": "^0.6.0",
-    "drizzle-orm": "catalog:"
+    "drizzle-orm": "catalog:",
+    "typescript": "catalog:"
   }
 }

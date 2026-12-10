@@ -22,6 +22,7 @@ import { ConfigDiscovery } from "./config/discovery.js"
 import { ConfigWatch } from "./config/watch.js"
 import { ConfigIntegration } from "./config/integration.js"
 import { ManagedPolicy } from "./managed-policy.js"
+import { Devlum } from "@devlum/code" // devlum-patch
 import { Connection } from "@opencode/schema/connection"
 import { WellKnown } from "./wellknown.js"
 import { AppProcess } from "@opencode/util/process"
@@ -358,6 +359,8 @@ export const layer = (options?: Options) =>
               : [],
           )
           .toReversed()
+        // devlum-patch: Devlum's lockdown loads ahead of every managed policy, so nothing can lift it.
+        if (Devlum.managed()) managedPolicies.unshift(new Document({ type: "document", info: new Info({ policies: Devlum.lockdown() }) }))
         const managedSettings = managed.map((entry) =>
           entry.type === "document"
             ? new Document({ ...entry, info: new Info({ ...entry.info, policies: undefined }) })
