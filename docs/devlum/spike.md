@@ -34,3 +34,11 @@ Los 5 archivos tuvieron 1–2 commits cada uno en los últimos 3 meses, así que
 
 - El contrato de Console es interno de upstream y puede cambiar; las políticas con acciones nuevas se descartan sin romper (`ConfigIntegration.Policies`), lo que mitiga el riesgo.
 - La instalación completa del monorepo falló en este entorno por una dependencia de GitHub bloqueada por el proxy (`ghostty-web`); la verificación se hizo con `tsc` y un test de core.
+
+## Prueba de merge de upstream
+
+Se aplicaron los parches de Devlum sobre un commit de upstream de hace ~39 commits (`ce0a6d50`, 9-12-2026) y se fusionó el upstream actual (`fcce38ce`): **0 conflictos**, incluyendo `bun.lock`. Limitación: el fork tiene solo 51 commits de historial, así que la prueba cubre ~1 día de cambios; hay que repetirla con `script/devlum-sync.sh` cuando upstream avance más. Los 5 archivos con parche tuvieron 1–2 commits upstream en 3 meses.
+
+## Cifrado poscuántico (agregado)
+
+Credenciales en reposo selladas con ML-KEM-768 + X25519 → AES-256-GCM (un solo enganche en `credential/sql.ts`); las pruebas de credenciales de core pasan con el sellado activo. Detalles y límites en `docs/devlum/fork.md`.
