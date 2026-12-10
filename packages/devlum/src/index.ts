@@ -13,3 +13,5 @@ export const managed = () => process.env.DEVLUM_MANAGED !== "0"
 export function keepProviderPlugins<T extends { readonly id: string }>(plugins: readonly T[], devlumPluginID: string) {
   return managed() ? plugins.filter((plugin) => plugin.id === devlumPluginID) : plugins
 }
+
+export { statements as lockdown } from "./policies.js"

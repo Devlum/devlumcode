@@ -7,6 +7,7 @@ import path from "path"
 import { Script } from "@opencode/script"
 import { embed } from "@opencode/script/highlights"
 import { createSolidTransformPlugin } from "@opentui/solid/bun-plugin"
+import * as DevlumBrand from "@devlum/code/brand" // devlum-patch
 import type { BunPlugin } from "bun"
 import pkg from "../package.json"
 import { discoverPluginRuntimeSpecifiers, pluginRuntimeLoaderCode } from "@opencode/plugin/runtime-modules"
@@ -18,7 +19,7 @@ import { NativeArch } from "../../../script/native-arch"
 import { bundledModelsSnapshot, modelsSnapshotPlugin } from "../../core/script/models-snapshot"
 
 const dir = path.resolve(import.meta.dirname, "..")
-const binary = "opencode"
+const binary = DevlumBrand.binary // devlum-patch
 const outdir = path.resolve(
   dir,
   process.argv.find((arg) => arg.startsWith("--outdir="))?.slice("--outdir=".length) ?? "dist",
@@ -203,7 +204,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
   const result = await Bun.build({
     entrypoints: ["./src/index.ts", "./src/photon-worker.ts", "./src/claude-folder-worker.ts"],
     tsconfig: "./tsconfig.json",
-    plugins: [
+    plugins: DevlumBrand.brandPlugins([ // devlum-patch
       appAssetsPlugin,
       solidPlugin,
       parcelWatcherPlugin,
@@ -214,7 +215,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       wsReexportPlugin,
       simulationGraphPlugin,
       modelsSnapshot,
-    ],
+    ]),
     external: ["node-gyp"],
     format: "esm",
     minify: true,
@@ -240,7 +241,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
     },
     define: {
       OPENCODE_VERSION: `'${Script.version}'`,
-      OPENCODE_CLI_NAME: "'opencode'",
+      OPENCODE_CLI_NAME: `'${binary}'`, // devlum-patch
       OPENCODE_CHANNEL: `'${Script.channel}'`,
       OPENCODE_ARTIFACT: `'cli'`,
       ...(highlights ? { OPENCODE_RELEASE_HIGHLIGHTS: JSON.stringify(highlights) } : {}),

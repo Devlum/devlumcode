@@ -37,19 +37,19 @@ bun run build --single --skip-install
 - `--skip-install` evita reinstalar paquetes nativos de otras plataformas.
 - `--skip-web-ui` (opcional) omite compilar la interfaz web embebida; más rápido si solo usas la terminal.
 
-Resultado: `packages/cli/dist/cli-<sistema>-<arq>/bin/opencode` (en Windows `dist\cli-windows-x64\bin\opencode.exe`, ~250 MB). El binario todavía se llama `opencode`: el cambio de marca está pendiente.
+Resultado: `packages/cli/dist/cli-<sistema>-<arq>/bin/devlum` (en Windows `dist\cli-windows-x64\bin\devlum.exe`, ~250 MB). La marca Devlum Code se aplica al compilar; `bun dev` todavía muestra la de upstream.
 
 ```sh
-./dist/cli-linux-x64/bin/opencode --version
-./dist/cli-linux-x64/bin/opencode           # TUI
-./dist/cli-linux-x64/bin/opencode auth login
+./dist/cli-linux-x64/bin/devlum --version
+./dist/cli-linux-x64/bin/devlum           # TUI
+./dist/cli-linux-x64/bin/devlum auth login
 ```
 
 ## Login mientras core no sirve el device flow
 
 El cliente apunta a `https://api.devlum.ai/code`, que todavía no existe, así que `auth login` fallará y, en modo gestionado, **no hay modelos disponibles** (es el comportamiento buscado: sin Devlum, bloqueado). Para probar mientras tanto:
 
-- **Modo upstream (sin gestión):** `DEVLUM_MANAGED=0` vuelve a habilitar todos los proveedores. Por ejemplo, usar la API de Devlum como proveedor compatible con OpenAI con una API key, o cualquier otra key propia.
+- **Modo upstream (sin gestión, solo para desarrollo):** `DEVLUM_MANAGED=0` apaga el bloqueo y vuelve a habilitar todos los proveedores. Por ejemplo, usar la API de Devlum como proveedor compatible con OpenAI con una API key, o cualquier otra key propia.
   - PowerShell: `$env:DEVLUM_MANAGED="0"; bun dev`
   - bash: `DEVLUM_MANAGED=0 bun dev`
 - **Servidor de prueba:** `DEVLUM_SERVER=http://localhost:4000/code` apunta el login y la config remota a un mock local que implemente el contrato del spec (`docs/backlog/devlum-code.md` en devlum-ai).
