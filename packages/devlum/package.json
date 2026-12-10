@@ -12,7 +12,8 @@
     "./sealed-json": "./src/sealed-json.ts",
     "./brand": "./src/brand.ts",
     "./policies": "./src/policies.ts",
-    "./logo": "./src/logo.ts"
+    "./logo": "./src/logo.ts",
+    "./theme": "./src/theme.ts"
   },
   "scripts": {
     "test": "bun test"
