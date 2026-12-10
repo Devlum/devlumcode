@@ -13,7 +13,8 @@
     "./brand": "./src/brand.ts",
     "./policies": "./src/policies.ts",
     "./logo": "./src/logo.ts",
-    "./theme": "./src/theme.ts"
+    "./theme": "./src/theme.ts",
+    "./account": "./src/account.ts"
   },
   "scripts": {
     "test": "bun test"

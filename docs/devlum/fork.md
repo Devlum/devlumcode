@@ -25,6 +25,7 @@ Requisito de Lucas: **cualquier actualización de OpenCode upstream debe poder f
 | `packages/tui/src/theme/index.ts` | +1 import, 1 línea | tema por defecto con los colores de Devlum AI |
 | `packages/tui/src/component/dialog-theme-list.tsx` | +1 import, 1 línea | el tema por defecto se llama «devlum» en la lista |
 | `packages/tui/src/component/logo.tsx` | 2 colores | «devlum» del logo en el azul del tema |
+| `packages/tui/src/plugin/builtins.ts` | +1 import, +1 entrada | registra el plugin de cuenta y saldo (archivo nuevo `tui/src/feature-plugins/devlum/account.tsx`) |
 | `packages/tui/package.json` | +1 | dependencia `@devlum/code` |
 | `package.json` (raíz) | −1 | sin script `prepare: husky` (no hay hooks de git) |
 | `.github/workflows`, `.github/actions`, plantillas, `CODEOWNERS`, `.husky/` | borrados | sin Actions, plantillas ni hooks de upstream: Devlum crea los suyos. Se conservan `.github/TEAM_MEMBERS`, `release/`, `nix-hashes/` y `assets/` porque el build y los tests los leen |
@@ -73,6 +74,10 @@ Para el test suite de upstream: `DEVLUM_MANAGED=0` apaga bloqueo, sellado y marc
 ## Colores de Devlum AI
 
 `packages/devlum/src/theme.ts` pone la paleta de devlum.ai (navy `#071943`, azul `#0055ff`, cielo `#278bfc`, hielo `#c3fbfe`) sobre el tema por defecto de upstream con una fusión profunda. No copia el archivo de upstream, así que los tokens nuevos que upstream agregue siguen funcionando después de sincronizar. Por dentro, el tema conserva la clave `opencode` (la usan la configuración y varias rutas de la TUI); en la lista se muestra como «devlum».
+
+## Cuenta, saldo y /recargar
+
+El plugin `tui/src/feature-plugins/devlum/account.tsx` muestra la organización y el saldo en el pie del inicio y junto al prompt en una sesión, en verde, ámbar (menos de 5) o rojo (sin saldo), y agrega `/recargar` (también en ctrl+p), que abre `https://devlum.ai/app/billing` (`DEVLUM_SITE` para otro sitio). El dato viaja por la ruta de límites que el editor ya consulta: el servidor de Devlum responde `/api/policies/current-budgets` con un único presupuesto `devlum-balance:<moneda>` que no cubre ningún modelo, así la interfaz de límites de upstream lo ignora. La lógica está en `packages/devlum/src/account.ts`. Se refresca cada 30 s y al terminar cada respuesta.
 
 ## Login (probado de punta a punta, 10-12-2026)
 
