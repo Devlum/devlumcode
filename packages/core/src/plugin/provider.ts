@@ -33,6 +33,7 @@ import { SapAICorePlugin } from "./provider/sap-ai-core.js"
 import { VLLMPlugin } from "./provider/vllm.js"
 import { XAIPlugin } from "./provider/xai.js"
 import type { PluginInternal } from "./internal.js"
+import { Devlum } from "@devlum/code" // devlum-patch
 
 export const ProviderPlugins: PluginInternal.InternalPlugin[] = [
   AmazonBedrockPlugin,
@@ -68,3 +69,6 @@ export const ProviderPlugins: PluginInternal.InternalPlugin[] = [
   ZenmuxPlugin,
   ClaudeAgentPlugin,
 ]
+
+// devlum-patch: managed builds keep only the Devlum connection plugin (see docs/devlum/fork.md).
+ProviderPlugins.splice(0, ProviderPlugins.length, ...Devlum.keepProviderPlugins(ProviderPlugins, OpencodePlugin.id))

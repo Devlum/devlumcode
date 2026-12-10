@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@devlum/code",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Everything Devlum adds to the fork, kept out of upstream files. See docs/devlum/fork.md.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./env": "./src/env.ts",
+    "./pq-seal": "./src/pq-seal.ts",
+    "./sealed-json": "./src/sealed-json.ts"
+  },
+  "scripts": {
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@noble/curves": "2.5.0",
+    "@noble/post-quantum": "^0.6.0",
+    "drizzle-orm": "catalog:"
+  }
+}
