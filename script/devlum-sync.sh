@@ -1,8 +1,9 @@
 #!/bin/sh
 # Merge upstream OpenCode into a throwaway branch and report conflicts. See docs/devlum/fork.md.
 set -e
-# Paths Devlum removed on purpose (upstream CI, release automation and git hooks). They stay removed after every sync.
-REMOVED=".github .husky"
+# Paths Devlum removed on purpose (upstream CI, templates and git hooks). They stay removed after every sync.
+# .github/TEAM_MEMBERS, release/, nix-hashes/ and assets/ stay: the build and tests read them.
+REMOVED=".github/workflows .github/actions .github/ISSUE_TEMPLATE .github/pull_request_template.md .github/CODEOWNERS .husky"
 git remote get-url upstream >/dev/null 2>&1 || git remote add upstream https://github.com/anomalyco/opencode
 git fetch upstream dev
 branch="sync/$(date +%Y%m%d)"

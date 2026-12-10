@@ -20,7 +20,7 @@ Requisito de Lucas: **cualquier actualización de OpenCode upstream debe poder f
 | `packages/core/src/credential/sql.ts` | +1 import, 1 cambiada | la columna de credenciales se guarda sellada con cifrado poscuántico |
 | `packages/core/package.json`, `packages/cli/package.json` | +1 c/u | dependencia `@devlum/code` |
 | `package.json` (raíz) | −1 | sin script `prepare: husky` (no hay hooks de git) |
-| `.github/`, `.husky/` | borrados | sin Actions, plantillas ni hooks de upstream: Devlum crea los suyos |
+| `.github/workflows`, `.github/actions`, plantillas, `CODEOWNERS`, `.husky/` | borrados | sin Actions, plantillas ni hooks de upstream: Devlum crea los suyos. Se conservan `.github/TEAM_MEMBERS`, `release/`, `nix-hashes/` y `assets/` porque el build y los tests los leen |
 | `bun.lock` | regenerado | no se resuelve a mano: `bun install` |
 
 ## Procedimiento de sincronización
@@ -32,7 +32,7 @@ script/devlum-sync.sh            # fetch + merge de upstream/dev en una rama syn
 
 El script hace el merge en una rama aparte, regenera `bun.lock`, corre `tsc` de core y los tests de `packages/devlum` y credenciales, y lista cualquier archivo con conflicto. Si hay conflicto, siempre es en un punto marcado `devlum-patch`: se conserva el código nuevo de upstream y se vuelve a aplicar la línea de Devlum. Se hace merge (no rebase) para no reescribir el historial del fork.
 
-Las carpetas `.github/` y `.husky/` se borraron a propósito (pedido de Lucas: solo el código; CI y hooks propios se crearán aparte). Upstream las sigue editando, lo que daría conflictos de modificar/borrar en cada sync: el script los resuelve solo, borrando de nuevo todo lo que upstream cambie o agregue bajo esas rutas (variable `REMOVED`). Si Devlum crea sus propios workflows, que vivan en `.github/workflows/devlum-*.yml` y se quite `.github` de `REMOVED`, borrando en su lugar solo los workflows de upstream.
+Los Actions, plantillas y hooks (`.github/workflows`, `.github/actions`, `.husky/`, etc.) se borraron a propósito (pedido de Lucas: solo el código; CI y hooks propios se crearán aparte). Upstream las sigue editando, lo que daría conflictos de modificar/borrar en cada sync: el script los resuelve solo, borrando de nuevo todo lo que upstream cambie o agregue bajo esas rutas (variable `REMOVED`). Si Devlum crea sus propios workflows, que vivan en `.github/workflows/devlum-*.yml` y se cambie `REMOVED` para borrar solo los workflows de upstream.
 
 ## Prueba de merge (10-12-2026)
 
