@@ -22,6 +22,8 @@ Requisito de Lucas: **cualquier actualización de OpenCode upstream debe poder f
 | `packages/core/src/config.ts` | +1 import, +2 | carga la política de bloqueo de Devlum antes que cualquier otra política gestionada |
 | `packages/cli/script/build.ts` | +1 import, 3 cambiadas | binario `devlum`, nombre del CLI y marca aplicada al compilar |
 | `packages/tui/src/logo.ts` | +1 import, +2 al final | logo «devlum code» |
+| `packages/tui/src/theme/index.ts` | +1 import, 1 línea | tema por defecto con los colores de Devlum AI |
+| `packages/tui/src/component/dialog-theme-list.tsx` | +1 import, 1 línea | el tema por defecto se llama «devlum» en la lista |
 | `packages/tui/package.json` | +1 | dependencia `@devlum/code` |
 | `package.json` (raíz) | −1 | sin script `prepare: husky` (no hay hooks de git) |
 | `.github/workflows`, `.github/actions`, plantillas, `CODEOWNERS`, `.husky/` | borrados | sin Actions, plantillas ni hooks de upstream: Devlum crea los suyos. Se conservan `.github/TEAM_MEMBERS`, `release/`, `nix-hashes/` y `assets/` porque el build y los tests los leen |
@@ -66,6 +68,10 @@ La marca se aplica **al compilar**, no editando archivos: `packages/devlum/src/b
 Límites: `bun dev` (sin compilar) muestra la marca de upstream; las rutas y archivos internos siguen llamándose `opencode` (`opencode.json`, `~/.local/share/opencode`); el actualizador y el catálogo de modelos aún consultan `opencode.ai` (pendiente: apuntarlos a Devlum o desactivarlos).
 
 Para el test suite de upstream: `DEVLUM_MANAGED=0` apaga bloqueo, sellado y marca.
+
+## Colores de Devlum AI
+
+`packages/devlum/src/theme.ts` pone la paleta de devlum.ai (navy `#071943`, azul `#0055ff`, cielo `#278bfc`, hielo `#c3fbfe`) sobre el tema por defecto de upstream con una fusión profunda. No copia el archivo de upstream, así que los tokens nuevos que upstream agregue siguen funcionando después de sincronizar. Por dentro, el tema conserva la clave `opencode` (la usan la configuración y varias rutas de la TUI); en la lista se muestra como «devlum».
 
 ## Login (probado de punta a punta, 10-12-2026)
 

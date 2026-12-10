@@ -9,6 +9,7 @@ import { resolveThemeColors } from "./resolve"
 import { DEFAULT_THEMES, type Theme, type ThemeV1Json } from "./v1"
 import opencodeClassic from "./assets/v2/opencode-classic.json" with { type: "json" }
 import opencode from "./assets/v2/opencode.json" with { type: "json" }
+import * as DevlumTheme from "@devlum/code/theme" // devlum-patch
 
 export { DEFAULT_THEMES, type Theme, type ThemeV1Json } from "./v1"
 
@@ -27,7 +28,7 @@ let opencodeClassicTheme: BothModes | undefined
 
 /** The default "opencode" theme. */
 export function getOpenCodeTheme() {
-  opencodeTheme ??= parseThemeDocument(opencode, "opencode") as BothModes
+  opencodeTheme ??= parseThemeDocument(DevlumTheme.apply(opencode), "opencode") as BothModes // devlum-patch
   return opencodeTheme
 }
 
