@@ -5,4 +5,6 @@
 if (process.env.DEVLUM_MANAGED !== "0") {
   // No public "free" provider: models come only from the organization's Devlum config.
   process.env.OPENCODE_DISABLE_FREE_MODELS ??= "1"
+  // The update feed (opencode.ai) would offer upstream builds. Devlum Code updates by running the installer again.
+  process.env.OPENCODE_DISABLE_AUTOUPDATE ??= "1"
 }

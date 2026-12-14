@@ -28,7 +28,7 @@ Requisito de Lucas: **cualquier actualización de OpenCode upstream debe poder f
 | `packages/tui/src/plugin/builtins.ts` | +1 import, +1 entrada | registra el plugin de cuenta y saldo (archivo nuevo `tui/src/feature-plugins/devlum/account.tsx`) |
 | `packages/tui/package.json` | +1 | dependencia `@devlum/code` |
 | `package.json` (raíz) | −1 | sin script `prepare: husky` (no hay hooks de git) |
-| `.github/workflows`, `.github/actions`, plantillas, `CODEOWNERS`, `.husky/` | borrados | sin Actions, plantillas ni hooks de upstream: Devlum crea los suyos. Se conservan `.github/TEAM_MEMBERS`, `release/`, `nix-hashes/` y `assets/` porque el build y los tests los leen |
+| `.github/workflows` (upstream), `.github/actions`, plantillas, `CODEOWNERS`, `.husky/` | borrados | sin Actions, plantillas ni hooks de upstream: Devlum crea los suyos. Se conservan `.github/TEAM_MEMBERS`, `release/`, `nix-hashes/` y `assets/` porque el build y los tests los leen |
 | `bun.lock` | regenerado | no se resuelve a mano: `bun install` |
 
 ## Procedimiento de sincronización
@@ -84,3 +84,7 @@ El plugin `tui/src/feature-plugins/devlum/account.tsx` muestra la organización 
 `devlum auth login opencode` (o «Conectar → Devlum AI» en la TUI) abre `devlum.ai/code/device?code=…`; al autorizar en la web, el editor queda conectado y lista solo los modelos que devuelve `GET /code/api/v2/config`. Contrato del lado servidor: `docs/core.md` en devlum-ai. Para probar contra un entorno local: `DEVLUM_SERVER=http://localhost:3010/code`.
 
 Ojo: la base local del editor depende del canal (nombre de la rama con que se compiló), así que un binario de otra rama no ve la sesión anterior.
+
+## Distribución
+
+Instaladores, empaquetado y release: ver `docs/devlum/distribucion.md`. Todo vive en `packages/devlum/{installers,script}` y `.github/workflows/devlum-release.yml`; `env.ts` y `brand.ts` ganaron una regla cada uno, sin parches nuevos.

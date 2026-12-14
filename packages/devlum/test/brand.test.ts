@@ -24,3 +24,9 @@ test("per-file rule names the Devlum connection", () => {
   const out = transform('integration.name = "OpenCode"', "/r/packages/core/src/plugin/provider/opencode.ts")
   expect(out).toBe('integration.name = "Devlum AI"')
 })
+
+test("upgrade downloads Devlum's installer, not upstream's", () => {
+  const out = transform('const url = "https://opencode.ai/v2/install"', "x.ts")
+  expect(out).toBe('const url = "https://github.com/Devlum/devlumcode/releases/latest/download/install.sh"')
+  expect(transform('const u = "https://opencode.ai/v2/cli.json"', "x.ts")).toContain("opencode.ai/v2/cli.json")
+})
