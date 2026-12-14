@@ -14,7 +14,8 @@
     "./policies": "./src/policies.ts",
     "./logo": "./src/logo.ts",
     "./theme": "./src/theme.ts",
-    "./account": "./src/account.ts"
+    "./account": "./src/account.ts",
+    "./lock": "./src/lock.ts"
   },
   "scripts": {
     "test": "bun test"
