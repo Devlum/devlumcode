@@ -1,0 +1,42 @@
+# Devlum's own release workflow (the upstream ones were removed on purpose, see docs/devlum/fork.md).
+# Push a tag `v<version>` to build every platform and publish the GitHub release that install.sh / install.ps1 read.
+name: devlum-release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release (e.g. v0.1.0). Must already exist."
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: sudo apt-get install -y zip
+      - name: Version from tag
+        run: echo "OPENCODE_VERSION=${TAG#v}" >> "$GITHUB_ENV"
+      - run: bun install
+      # Bun cross-compiles every target from this one runner.
+      - run: bun run build
+        working-directory: packages/cli
+      - run: bun packages/devlum/script/release.ts
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" dist/devlum-release/* \
+            --title "Devlum Code ${TAG#v}" --generate-notes --verify-tag

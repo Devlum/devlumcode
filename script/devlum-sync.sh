@@ -1,9 +1,9 @@
 #!/bin/sh
 # Merge upstream OpenCode into a throwaway branch and report conflicts. See docs/devlum/fork.md.
 set -e
-# Paths Devlum removed on purpose (upstream CI, templates and git hooks). They stay removed after every sync.
+# Paths Devlum removed (workflows are handled below) on purpose (upstream CI, templates and git hooks). They stay removed after every sync.
 # .github/TEAM_MEMBERS, release/, nix-hashes/ and assets/ stay: the build and tests read them.
-REMOVED=".github/workflows .github/actions .github/ISSUE_TEMPLATE .github/pull_request_template.md .github/CODEOWNERS .husky"
+REMOVED=".github/actions .github/ISSUE_TEMPLATE .github/pull_request_template.md .github/CODEOWNERS .husky"
 git remote get-url upstream >/dev/null 2>&1 || git remote add upstream https://github.com/anomalyco/opencode
 git fetch upstream dev
 branch="sync/$(date +%Y%m%d)"
@@ -13,6 +13,12 @@ git merge --no-commit --no-ff upstream/dev || true
 for path in $REMOVED; do
   git rm -rq --cached --ignore-unmatch -- "$path" >/dev/null
   rm -rf -- "$path"
+done
+# Upstream workflows go too, but Devlum's own (.github/workflows/devlum-*.yml) stay.
+for file in .github/workflows/*; do
+  case "$(basename "$file")" in devlum-*) continue ;; esac
+  git rm -rq --cached --ignore-unmatch -- "$file" >/dev/null
+  rm -rf -- "$file"
 done
 conflicts=$(git diff --name-only --diff-filter=U)
 if [ -n "$conflicts" ]; then
