@@ -5,8 +5,4 @@
 if (process.env.DEVLUM_MANAGED !== "0") {
   // No public "free" provider: models come only from the organization's Devlum config.
   process.env.OPENCODE_DISABLE_FREE_MODELS ??= "1"
-  // Upstream's updater would replace the binary with upstream OpenCode: Devlum Code updates with its own installer.
-  process.env.OPENCODE_DISABLE_AUTOUPDATE ??= "1"
-  // Models come from the organization's Devlum config; no catalog download from opencode.ai (the bundled one stays).
-  process.env.OPENCODE_DISABLE_MODELS_FETCH ??= "1"
 }

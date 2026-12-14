@@ -28,7 +28,7 @@ Requisito de Lucas: **cualquier actualización de OpenCode upstream debe poder f
 | `packages/tui/src/plugin/builtins.ts` | +2 imports, +2 entradas | registra los plugins de cuenta y saldo y de bloqueo (archivos nuevos `tui/src/feature-plugins/devlum/account.tsx` y `lock.tsx`) |
 | `packages/tui/package.json` | +1 | dependencia `@devlum/code` |
 | `package.json` (raíz) | −1 | sin script `prepare: husky` (no hay hooks de git) |
-| `.github/workflows`, `.github/actions`, plantillas, `CODEOWNERS`, `.husky/` | borrados | sin Actions, plantillas ni hooks de upstream: Devlum crea los suyos (`.github/workflows/devlum-*.yml`, que el sync conserva). Se conservan `.github/TEAM_MEMBERS`, `release/`, `nix-hashes/` y `assets/` porque el build y los tests los leen |
+| `.github/workflows`, `.github/actions`, plantillas, `CODEOWNERS`, `.husky/` | borrados | sin Actions, plantillas ni hooks de upstream: Devlum crea los suyos. Se conservan `.github/TEAM_MEMBERS`, `release/`, `nix-hashes/` y `assets/` porque el build y los tests los leen |
 | `bun.lock` | regenerado | no se resuelve a mano: `bun install` |
 
 ## Procedimiento de sincronización
@@ -40,7 +40,7 @@ script/devlum-sync.sh            # fetch + merge de upstream/dev en una rama syn
 
 El script hace el merge en una rama aparte, regenera `bun.lock`, corre `tsc` de core y los tests de `packages/devlum` y credenciales, y lista cualquier archivo con conflicto. Si hay conflicto, siempre es en un punto marcado `devlum-patch`: se conserva el código nuevo de upstream y se vuelve a aplicar la línea de Devlum. Se hace merge (no rebase) para no reescribir el historial del fork.
 
-Los Actions, plantillas y hooks (`.github/workflows`, `.github/actions`, `.husky/`, etc.) se borraron a propósito (pedido de Lucas: solo el código; CI y hooks propios se crearán aparte). Upstream las sigue editando, lo que daría conflictos de modificar/borrar en cada sync: el script los resuelve solo, borrando de nuevo todo lo que upstream cambie o agregue bajo esas rutas (variable `REMOVED`). Los workflows propios de Devlum viven en `.github/workflows/devlum-*.yml`; el script los guarda antes de borrar y los restaura después.
+Los Actions, plantillas y hooks (`.github/workflows`, `.github/actions`, `.husky/`, etc.) se borraron a propósito (pedido de Lucas: solo el código; CI y hooks propios se crearán aparte). Upstream las sigue editando, lo que daría conflictos de modificar/borrar en cada sync: el script los resuelve solo, borrando de nuevo todo lo que upstream cambie o agregue bajo esas rutas (variable `REMOVED`). Si Devlum crea sus propios workflows, que vivan en `.github/workflows/devlum-*.yml` y se cambie `REMOVED` para borrar solo los workflows de upstream.
 
 ## Prueba de merge (10-12-2026)
 
@@ -67,7 +67,7 @@ Es el mismo motor de políticas de upstream; no hay lógica nueva de bloqueo.
 
 La marca se aplica **al compilar**, no editando archivos: `packages/devlum/src/brand.ts` es un plugin de Bun que reescribe solo el texto visible (literales de string, plantillas y texto JSX, analizados con el parser de TypeScript) de cada archivo que entra al binario. Nunca toca identificadores (`OpenCode.make`), imports, rutas, variables de entorno ni nombres de archivos de config. Reglas: «OpenCode Console/Zen» → «Devlum AI», «OpenCode account» → «Devlum AI account», «OpenCode» → «Devlum Code», `opencode <subcomando>` → `devlum <subcomando>`; la conexión se llama «Devlum AI». Como las reglas se aplican sobre el código de upstream de cada sync, los textos nuevos de upstream salen con la marca sin trabajo extra.
 
-Límites: `bun dev` (sin compilar) muestra la marca de upstream; las rutas y archivos internos siguen llamándose `opencode` (`opencode.json`, `~/.local/share/opencode`). El actualizador de upstream y la descarga del catálogo de `opencode.ai` están apagados en modo gestionado (`env.ts`: `OPENCODE_DISABLE_AUTOUPDATE`, `OPENCODE_DISABLE_MODELS_FETCH`): el actualizador habría reemplazado el binario por OpenCode. Para actualizar se vuelve a correr el instalador.
+Límites: `bun dev` (sin compilar) muestra la marca de upstream; las rutas y archivos internos siguen llamándose `opencode` (`opencode.json`, `~/.local/share/opencode`); el actualizador y el catálogo de modelos aún consultan `opencode.ai` (pendiente: apuntarlos a Devlum o desactivarlos).
 
 Para el test suite de upstream: `DEVLUM_MANAGED=0` apaga bloqueo, sellado y marca.
 
@@ -78,12 +78,6 @@ Para el test suite de upstream: `DEVLUM_MANAGED=0` apaga bloqueo, sellado y marc
 ## Cuenta, saldo y /recargar
 
 El plugin `tui/src/feature-plugins/devlum/account.tsx` muestra la organización y el saldo en el pie del inicio y junto al prompt en una sesión, en verde, ámbar (menos de 5) o rojo (sin saldo), y agrega `/recargar` (también en ctrl+p), que abre `https://devlum.ai/app/billing` (`DEVLUM_SITE` para otro sitio). El dato viaja por la ruta de límites que el editor ya consulta: el servidor de Devlum responde `/api/policies/current-budgets` con un único presupuesto `devlum-balance:<moneda>` que no cubre ningún modelo, así la interfaz de límites de upstream lo ignora. La lógica está en `packages/devlum/src/account.ts`. Se refresca cada 30 s y al terminar cada respuesta.
-
-## Login (probado de punta a punta, 10-12-2026)
-
-`devlum auth login opencode` (o «Conectar → Devlum AI» en la TUI) abre `devlum.ai/code/device?code=…`; al autorizar en la web, el editor queda conectado y lista solo los modelos que devuelve `GET /code/api/v2/config`. Contrato del lado servidor: `docs/core.md` en devlum-ai. Para probar contra un entorno local: `DEVLUM_SERVER=http://localhost:3010/code`.
-
-Ojo: la base local del editor depende del canal (nombre de la rama con que se compiló), así que un binario de otra rama no ve la sesión anterior.
 
 ## Gobierno de IA de la organización
 
@@ -96,12 +90,10 @@ Decidido por Lucas: sin modo offline. El plugin `tui/src/feature-plugins/devlum/
 - **Sin sesión** (nunca inició, cerró sesión o el dueño la cerró desde la web): «Inicia sesión con Devlum AI»; Enter abre el login.
 - **Sin conexión** (Devlum no responde): «Sin conexión con Devlum AI»; se desbloquea solo al volver. Un solo fallo no bloquea a quien ya trabaja; dos seguidos, sí.
 
-La pantalla queda debajo de los diálogos, así el de login se abre encima. La lógica está en `packages/devlum/src/lock.ts` (con pruebas). Aunque alguien quitara la pantalla recompilando, sin sesión no hay modelos: la política interna solo permite proveedores de Devlum y el gateway rechaza tokens cerrados.
+La pantalla queda debajo de los diálogos, así el de login se abre encima. La lógica está en `packages/devlum/src/lock.ts` (con pruebas). Aunque alguien quitara la pantalla recompilando, sin sesión no hay modelos: la política interna solo permite proveedores de Devlum y el gateway rechaza tokens de sesiones cerradas.
 
-## Distribución
+## Login (probado de punta a punta, 10-12-2026)
 
-- Instaladores: `packages/devlum/install/install.sh` (macOS y Linux: detecta arquitectura, AVX2 y musl, verifica SHA256 e instala en `~/.devlum/bin`) e `install.ps1` (Windows, en `%LOCALAPPDATA%\Devlum\bin`). Ambos agregan `devlum` al PATH.
-  - `curl -fsSL https://github.com/Devlum/devlumcode/releases/latest/download/install.sh | bash`
-  - `irm https://github.com/Devlum/devlumcode/releases/latest/download/install.ps1 | iex`
-- Publicar una versión: crear el tag `v<versión>` (o correr el workflow `devlum-release` a mano). `.github/workflows/devlum-release.yml` corre `script/devlum-release.sh`, que compila los 12 binarios, los empaqueta como `devlum-<sistema>-<arq>.tar.gz|zip` con `SHA256SUMS` y los sube al Release junto con los instaladores.
-- Pendiente: firmar los binarios (Apple Developer ID y notarización; certificado de código para Windows, si no SmartScreen avisa) y servir los instaladores desde `devlum.ai/code/install`.
+`devlum auth login opencode` (o «Conectar → Devlum AI» en la TUI) abre `devlum.ai/code/device?code=…`; al autorizar en la web, el editor queda conectado y lista solo los modelos que devuelve `GET /code/api/v2/config`. Contrato del lado servidor: `docs/core.md` en devlum-ai. Para probar contra un entorno local: `DEVLUM_SERVER=http://localhost:3010/code`.
+
+Ojo: la base local del editor depende del canal (nombre de la rama con que se compiló), así que un binario de otra rama no ve la sesión anterior.
