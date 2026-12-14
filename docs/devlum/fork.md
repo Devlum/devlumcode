@@ -87,4 +87,4 @@ Ojo: la base local del editor depende del canal (nombre de la rama con que se co
 
 ## Distribución
 
-Instaladores, empaquetado y release: ver `docs/devlum/distribucion.md`. Todo vive en `packages/devlum/{dist,script}` y `.github/workflows/devlum-release.yml`; `env.ts` y `brand.ts` ganaron una regla cada uno, sin parches nuevos.
+Instaladores, empaquetado y release: ver `docs/devlum/distribucion.md`. Todo vive en `packages/devlum/{installers,script}` y `.github/workflows/devlum-release.yml`; `env.ts` y `brand.ts` ganaron una regla cada uno, sin parches nuevos.

@@ -45,7 +45,7 @@ for (const dir of targets.sort()) {
 if (versions.size !== 1) throw new Error(`Builds have different versions: ${[...versions].join(", ")}`)
 
 for (const installer of ["install.sh", "install.ps1"]) {
-  await Bun.write(path.join(out, installer), Bun.file(path.join(import.meta.dir, "../dist", installer)))
+  await Bun.write(path.join(out, installer), Bun.file(path.join(import.meta.dir, "../installers", installer)))
   files.push(installer)
 }
 
