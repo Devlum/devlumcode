@@ -7,11 +7,14 @@ import ts from "typescript"
 
 export const product = "Devlum Code"
 export const binary = "devlum"
+export const installUrl = "https://github.com/Devlum/devlumcode/releases/latest/download/install.sh"
 
 type Rule = readonly [RegExp, string]
 
 /** Rules for every file, most specific first. */
 const rules: Rule[] = [
+  // `devlum upgrade` re-runs the installer: point it at Devlum's, not upstream's.
+  [/^https:\/\/opencode\.ai\/v2\/install$/g, installUrl],
   [/\bOpenCode (Console|Zen|Go) account\b/g, "Devlum AI account"],
   [/\bOpenCode account\b/g, "Devlum AI account"],
   [/\bOpenCode (Console|Zen)\b/g, "Devlum AI"],

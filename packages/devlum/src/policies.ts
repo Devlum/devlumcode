@@ -22,9 +22,9 @@ export function statements(): Statement[] {
     // (AWS_*, OPENAI_API_KEY…), local provider config and the signed-out free tier.
     { action: "integration.use", resource: "*", effect: "deny" },
     { action: "integration.use", resource: `${integrationID}#*`, effect: "allow" },
-    // Providers: only the Devlum connection and the providers the organization's Devlum config defines (devlum*).
+    // Providers: only those the organization's Devlum config defines (devlum*). Upstream's own provider under the same
+    // connection (its hosted catalog) stays off, so after signing in only Devlum's models are listed.
     { action: "provider.use", resource: "*", effect: "deny" },
-    { action: "provider.use", resource: integrationID, effect: "allow" },
     { action: "provider.use", resource: "devlum*", effect: "allow" },
   ]
 }

@@ -61,3 +61,7 @@ Las credenciales se guardan selladas con cifrado poscuántico; la llave del equi
 - Usa PowerShell o Windows Terminal; la TUI no se ve bien en `cmd.exe` clásico.
 - Si un antivirus bloquea el `.exe` recién compilado, agrégalo como excepción (no está firmado).
 - No se probó en Windows desde aquí: si `bun install` falla en el `postinstall` de `node-pty`, avísanos con el error.
+
+## Instalar sin compilar
+
+Para usuarios finales: ver `docs/devlum/distribucion.md` (instalador `install.sh` / `install.ps1` desde GitHub Releases).

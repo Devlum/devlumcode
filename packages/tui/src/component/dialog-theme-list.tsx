@@ -2,6 +2,7 @@ import { DialogSelect, type DialogSelectRef } from "../ui/dialog-select"
 import { useThemes } from "../context/theme"
 import { useDialog } from "../ui/dialog"
 import { onCleanup } from "solid-js"
+import * as DevlumTheme from "@devlum/code/theme" // devlum-patch
 
 /** `onClose` returns to the caller, e.g. Settings, instead of closing every dialog. */
 export function DialogThemeList(props: { onClose?: () => void }) {
@@ -9,7 +10,7 @@ export function DialogThemeList(props: { onClose?: () => void }) {
   const options = Object.keys(themes.all())
     .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }))
     .map((value) => ({
-      title: value,
+      title: value === "opencode" ? DevlumTheme.name : value, // devlum-patch
       value: value,
     }))
   const dialog = useDialog()

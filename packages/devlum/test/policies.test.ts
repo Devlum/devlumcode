@@ -14,4 +14,5 @@ test("only Devlum can be connected or supply providers", () => {
   expect(decide("integration.use", "opencode#org_123")).toBe("allow")
   expect(decide("provider.use", "anthropic")).toBe("deny")
   expect(decide("provider.use", "devlum")).toBe("allow")
+  expect(decide("provider.use", "opencode")).toBe("deny") // upstream's hosted catalog
 })

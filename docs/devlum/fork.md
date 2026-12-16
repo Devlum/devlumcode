@@ -22,9 +22,13 @@ Requisito de Lucas: **cualquier actualización de OpenCode upstream debe poder f
 | `packages/core/src/config.ts` | +1 import, +2 | carga la política de bloqueo de Devlum antes que cualquier otra política gestionada |
 | `packages/cli/script/build.ts` | +1 import, 3 cambiadas | binario `devlum`, nombre del CLI y marca aplicada al compilar |
 | `packages/tui/src/logo.ts` | +1 import, +2 al final | logo «devlum code» |
+| `packages/tui/src/theme/index.ts` | +1 import, 1 línea | tema por defecto con los colores de Devlum AI |
+| `packages/tui/src/component/dialog-theme-list.tsx` | +1 import, 1 línea | el tema por defecto se llama «devlum» en la lista |
+| `packages/tui/src/component/logo.tsx` | 2 colores | «devlum» del logo en el azul del tema |
+| `packages/tui/src/plugin/builtins.ts` | +2 imports, +2 entradas | registra los plugins de cuenta y saldo y de bloqueo (archivos nuevos `tui/src/feature-plugins/devlum/account.tsx` y `lock.tsx`) |
 | `packages/tui/package.json` | +1 | dependencia `@devlum/code` |
 | `package.json` (raíz) | −1 | sin script `prepare: husky` (no hay hooks de git) |
-| `.github/workflows`, `.github/actions`, plantillas, `CODEOWNERS`, `.husky/` | borrados | sin Actions, plantillas ni hooks de upstream: Devlum crea los suyos. Se conservan `.github/TEAM_MEMBERS`, `release/`, `nix-hashes/` y `assets/` porque el build y los tests los leen |
+| `.github/workflows` (upstream), `.github/actions`, plantillas, `CODEOWNERS`, `.husky/` | borrados | sin Actions, plantillas ni hooks de upstream: Devlum crea los suyos. Se conservan `.github/TEAM_MEMBERS`, `release/`, `nix-hashes/` y `assets/` porque el build y los tests los leen |
 | `bun.lock` | regenerado | no se resuelve a mano: `bun install` |
 
 ## Procedimiento de sincronización
@@ -44,9 +48,9 @@ Ver resultado al final de `docs/devlum/spike.md`.
 
 ## Cifrado poscuántico
 
-- **En tránsito:** TLS 1.3 con intercambio híbrido X25519+ML-KEM-768 hacia `api.devlum.ai`, que está detrás de Cloudflare (lo ofrece por defecto). Falta verificar que el runtime del cliente (Bun/BoringSSL) lo negocie; si no, se fija en el binario.
+- **En tránsito:** TLS 1.3 con intercambio híbrido X25519+ML-KEM-768 hacia `api.devlum.ai`, que está detrás de Cloudflare (lo ofrece por defecto). **Verificado (14-12-2026):** Bun 1.4.4, el runtime del binario, negocia `X25519MLKEM768` por sí solo: contra un servidor TLS (Node 24 / OpenSSL 3.5) que solo acepta ese grupo, `fetch` de Bun conecta; contra uno que solo acepta `MLKEM1024`, falla el handshake. No hace falta fijar nada en el binario. Todo lo que el editor habla con Devlum (login, config, políticas, prompts) va por ahí.
 - **Credenciales en reposo:** `packages/devlum/src/pq-seal.ts` sella el valor de cada credencial (tokens de acceso y refresh) con el sobre híbrido ML-KEM-768 + X25519 → HKDF-SHA256 → AES-256-GCM, mismo esquema que Testlab en devlum-ai. La llave del equipo se crea al primer uso en `~/.local/share/devlum-code/seal-key.json` (0600). El enganche es una sola línea, la columna `value` del almacén.
-- **Políticas, telemetría y auditoría hacia core:** sellar el cuerpo con la llave pública de core además de TLS. Falta que core publique su llave (ver spec en devlum-ai).
+- **Políticas, telemetría y auditoría hacia core:** ya viajan con TLS híbrido poscuántico. Sellar además el cuerpo con la llave pública de core queda para cuando el editor reporte a la auditoría lo que bloquea en el equipo (hoy la auditoría la generan core y tokens del lado del servidor).
 - Limitación: el cliente usa `@noble/post-quantum` (JS puro) porque el runtime local no tiene `crypto.encapsulate`. El formato de llaves es en bruto, no SPKI DER como el de Testlab; falta una prueba de interoperabilidad con `libs/contracts/src/pq-seal.ts` (requiere Node 24.7).
 
 ## Solo Devlum AI como proveedor
@@ -55,7 +59,7 @@ Ver resultado al final de `docs/devlum/spike.md`.
 
 - `integration.connect`: solo `opencode` (la conexión Devlum AI; el ID interno de upstream se conserva para no tocar código).
 - `integration.use`: solo con cuenta Devlum (`opencode#<org>`). Esto anula llaves en variables de entorno (`AWS_*`, `OPENAI_API_KEY`…), proveedores en `opencode.json` y el nivel gratis sin sesión.
-- `provider.use`: solo `opencode` y los proveedores `devlum*` que define la config de la organización.
+- `provider.use`: solo los proveedores `devlum*` que define la config de la organización. El proveedor propio de upstream (`opencode`, su catálogo alojado) queda apagado aunque la conexión exista, así que tras iniciar sesión solo se listan los modelos de Devlum.
 
 Es el mismo motor de políticas de upstream; no hay lógica nueva de bloqueo.
 
@@ -66,3 +70,34 @@ La marca se aplica **al compilar**, no editando archivos: `packages/devlum/src/b
 Límites: `bun dev` (sin compilar) muestra la marca de upstream; las rutas y archivos internos siguen llamándose `opencode` (`opencode.json`, `~/.local/share/opencode`); el actualizador y el catálogo de modelos aún consultan `opencode.ai` (pendiente: apuntarlos a Devlum o desactivarlos).
 
 Para el test suite de upstream: `DEVLUM_MANAGED=0` apaga bloqueo, sellado y marca.
+
+## Colores de Devlum AI
+
+`packages/devlum/src/theme.ts` pone la paleta de devlum.ai (navy `#071943`, azul `#0055ff`, cielo `#278bfc`, hielo `#c3fbfe`) sobre el tema por defecto de upstream con una fusión profunda. No copia el archivo de upstream, así que los tokens nuevos que upstream agregue siguen funcionando después de sincronizar. Por dentro, el tema conserva la clave `opencode` (la usan la configuración y varias rutas de la TUI); en la lista se muestra como «devlum».
+
+## Cuenta, saldo y /recargar
+
+El plugin `tui/src/feature-plugins/devlum/account.tsx` muestra la organización y el saldo en el pie del inicio y junto al prompt en una sesión, en verde, ámbar (menos de 5) o rojo (sin saldo), y agrega `/recargar` (también en ctrl+p), que abre `https://devlum.ai/app/billing` (`DEVLUM_SITE` para otro sitio). El dato viaja por la ruta de límites que el editor ya consulta: el servidor de Devlum responde `/api/policies/current-budgets` con un único presupuesto `devlum-balance:<moneda>` que no cubre ningún modelo, así la interfaz de límites de upstream lo ignora. La lógica está en `packages/devlum/src/account.ts`. Se refresca cada 30 s y al terminar cada respuesta.
+
+## Gobierno de IA de la organización
+
+Las reglas las configura el dueño de la organización en la web (Organización → Gobierno de IA) y llegan en `GET /code/api/v2/config` como `policies` del motor de upstream (`tool.use` para comandos y archivos, `experimental.tool.auto`, `mcp.use`, `websearch.use`, `plugin.use`, `experimental.permission.save`, `experimental.server.pair`), con los modelos ya filtrados. La política de uso aceptable llega por `/api/v2/instructions` como instrucción del agente. El editor vuelve a pedir la config cada ~5 minutos. El cliente no necesita código para aplicarlas; la garantía de modelos y datos sensibles está en el servidor (tokens). Detalle en `docs/gobierno-ia.md` de devlum-ai.
+
+## Bloqueo sin sesión o sin conexión
+
+Decidido por Lucas: sin modo offline. El plugin `tui/src/feature-plugins/devlum/lock.tsx` consulta cada 20 s la ruta de límites (que va a Devlum con la sesión del editor) y cubre toda la interfaz con una pantalla de bloqueo mientras no haya una sesión viva:
+
+- **Sin sesión** (nunca inició, cerró sesión o el dueño la cerró desde la web): «Inicia sesión con Devlum AI»; Enter abre el login.
+- **Sin conexión** (Devlum no responde): «Sin conexión con Devlum AI»; se desbloquea solo al volver. Un solo fallo no bloquea a quien ya trabaja; dos seguidos, sí.
+
+La pantalla queda debajo de los diálogos, así el de login se abre encima. La lógica está en `packages/devlum/src/lock.ts` (con pruebas). Aunque alguien quitara la pantalla recompilando, sin sesión no hay modelos: la política interna solo permite proveedores de Devlum y el gateway rechaza tokens de sesiones cerradas.
+
+## Login (probado de punta a punta, 10-12-2026)
+
+`devlum auth login opencode` (o «Conectar → Devlum AI» en la TUI) abre `devlum.ai/code/device?code=…`; al autorizar en la web, el editor queda conectado y lista solo los modelos que devuelve `GET /code/api/v2/config`. Contrato del lado servidor: `docs/core.md` en devlum-ai. Para probar contra un entorno local: `DEVLUM_SERVER=http://localhost:3010/code`.
+
+Ojo: la base local del editor depende del canal (nombre de la rama con que se compiló), así que un binario de otra rama no ve la sesión anterior.
+
+## Distribución
+
+Instaladores, empaquetado y release: ver `docs/devlum/distribucion.md`. Todo vive en `packages/devlum/{installers,script}` y `.github/workflows/devlum-release.yml`; `env.ts` y `brand.ts` ganaron una regla cada uno, sin parches nuevos.
